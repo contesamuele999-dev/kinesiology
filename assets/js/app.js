@@ -808,6 +808,24 @@
     ];
   }
 
+  /* Dove i manuali spiegano come si usa ciò che la sezione mostra. */
+  const TEORIA = {
+    muscolo: [["monitoraggio", "monitoraggio-muscolare"], ["monitoraggio", "quattordici-posizioni"], ["monitoraggio", "cellule-a-fuso"], ["atteggiamenti", "monitoraggio-indicatore"]],
+    posizione: [["monitoraggio", "quattordici-posizioni"], ["monitoraggio", "meridiani-sette-elementi"]],
+    neurolinfatici: [["monitoraggio", "neurolinfatici"]],
+    neurovascolari: [["monitoraggio", "neurovascolari"]],
+    fiore: [["atteggiamenti", "procedura"], ["atteggiamenti", "uso-senza-conoscenze"], ["atteggiamenti", "come-agiscono-affermazioni"]],
+    pensiero: [["atteggiamenti", "come-agiscono-affermazioni"], ["atteggiamenti", "procedura"]],
+    modi: [["atteggiamenti", "modi-digitali"], ["atteggiamenti", "circuito"]]
+  };
+  function teoriaBox(sezId) {
+    const L = window.Links, M = window.Manuali;
+    if (!L || !M || !M.rif || !TEORIA[sezId]) return "";
+    const chips = TEORIA[sezId].map(([m, s]) => M.rif(m, s)).filter(Boolean)
+      .map((r) => L.chip(Object.assign({ kind: "man" }, r)));
+    return L.box("", [L.row("Nei manuali", chips)]);
+  }
+
   const MON_CAP = ["Test muscolo (facilitazione)", "Test organo correlato (inibizione)"];
   const AMP_CAP = ["Agonista", "Antagonista", "Antagonista (2)"];
   function imgGrid(list, alt, captions) {
@@ -849,7 +867,7 @@
     const row = posFor(c1, c2);
     sections.innerHTML = sectionsFor(c1, c2, row).filter((s) => !emoMode || EMO_SEC[s.id]).map((s) =>
       `<section class="section" id="sec-${s.id}">
-         <h3>${s.label}${regBtn(s.label)}</h3>${s.html}</section>`).join("");
+         <h3>${s.label}${regBtn(s.label)}</h3>${s.html}${teoriaBox(s.id)}</section>`).join("");
     fraseInit(sections);
     regToggle();
     updateStick();

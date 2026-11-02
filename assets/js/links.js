@@ -334,6 +334,11 @@
       add(c.id.replace(/-/g, " "), hrefCost(c.id), "Costituzione " + c.nome);
     });
     BIOT.forEach(function (b) { add(b.nome, hrefBiotipo(b.id), "Biotipo " + b.nome); });
+    /* I manuali citano di continuo i punti d'allarme: si va alla sezione
+       che li mostra sul manichino. */
+    ["punti d'allarme", "punto d'allarme", "punti d’allarme", "punto d’allarme"].forEach(function (s) {
+      add(s, "#punti", "I punti d'allarme sulla mappa 3D");
+    });
     /* Il più lungo prima: "Vescica Biliare" non deve perdere contro "Vescica". */
     t.sort(function (a, b) { return b.testo.length - a.testo.length; });
     TERMINI = t;
@@ -353,6 +358,22 @@
     RX_NOMI = alt ? new RegExp("(?:" + alt + ")", "gi") : false;
     return RX_NOMI;
   }
+  /* Termini dei manuali dei corsi (titoli e alias delle schede), registrati
+     da manuali.js che si carica dopo: «circuito», «Chong Mai», «Procedura dei
+     meridiani» diventano link in tutta l'app, non solo nel loro manuale. A
+     parità di testo vincono i nomi qui sopra e poi il vocabolario `extra`
+     della sezione (il manuale aperto): questi arrivano per ultimi. */
+  var MANTERM = [], RX_MAN = null, MAP_MAN = {};
+  function registraTermini(list) {
+    (list || []).forEach(function (v) {
+      var k = v && v.testo ? String(v.testo).toLowerCase() : "";
+      if (k.length < 3 || !v.href || MAP_MAN[k]) return;
+      MAP_MAN[k] = v; MANTERM.push(v);
+    });
+    MANTERM.sort(function (a, b) { return b.testo.length - a.testo.length; });
+    RX_MAN = MANTERM.length ? new RegExp("(?:" + MANTERM.map(function (v) { return rxEsc(v.testo); }).join("|") + ")", "gi") : null;
+  }
+
   /* Sigla di punto MTC scritta come nei manuali: maiuscole + numero,
      con o senza spazio o trattino ("VC8", "M 4", "PC-6"). Volutamente
      case-sensitive: "f1" dentro un testo non è il punto Fegato 1. */
@@ -397,6 +418,14 @@
         out.push({ a: me.index, b: me.index + me[0].length, href: v.href, title: v.title || "" });
       }
     });
+    if (RX_MAN) {
+      RX_MAN.lastIndex = 0;
+      while ((m = RX_MAN.exec(testo))) {
+        if (!isBordo(testo, m.index - 1) || !isBordo(testo, m.index + m[0].length)) continue;
+        var vm = MAP_MAN[m[0].toLowerCase()];
+        if (vm) out.push({ a: m.index, b: m.index + m[0].length, href: vm.href, title: vm.title || "" });
+      }
+    }
     /* Sovrapposizioni: vince chi inizia prima, a parità il più lungo. */
     out.sort(function (x, y) { return x.a - y.a || y.b - x.b; });
     var puliti = [], fine = -1;
@@ -431,11 +460,11 @@
   /* Le entità nominate dentro un testo, senza toccarne il markup: serve
      dove il testo resta modificabile (le note del paziente sono in una
      textarea) e i collegamenti vanno mostrati accanto, non dentro. */
-  function entitaCitate(testo, max) {
+  function entitaCitate(testo, max, extra) {
     var s = String(testo == null ? "" : testo);
     if (!s.trim()) return [];
     var visti = {}, out = [];
-    trovaLink(s).forEach(function (h) {
+    trovaLink(s, extra).forEach(function (h) {
       if (visti[h.href] || out.length >= (max == null ? 8 : max)) return;
       visti[h.href] = 1;
       out.push({ href: h.href, label: s.slice(h.a, h.b), title: h.title });
@@ -445,6 +474,7 @@
   function chipsCitate(testo, max) {
     return entitaCitate(testo, max).map(function (e) {
       var kind = e.href.indexOf("#cost/") === 0 ? "cost"
+               : e.href.indexOf("#man/") === 0 ? "man"
                : e.href.indexOf("#/") === 0 ? "coord"
                : e.href.indexOf("#punti/p/") === 0 ? "punto" : "mer";
       return chip({ kind: kind, href: e.href, label: e.label, title: e.title });
@@ -486,7 +516,7 @@
     chipMer: chipMer, chipsPunti: chipsPunti, chipsCoord: chipsCoord, chipsCost: chipsCost, chipsManuali: chipsManuali,
     chipsElemento: chipsElemento, chipCoppia: chipCoppia, chipsOrologio: chipsOrologio,
     chipsPosizioni: chipsPosizioni, chipsPosFiore: chipsPosFiore, chipsFiore: chipsFiore,
-    autolink: autolink, autoP: autoP, linkSigleMer: linkSigleMer,
+    autolink: autolink, autoP: autoP, linkSigleMer: linkSigleMer, registraTermini: registraTermini,
     esc: esc
   };
 })();

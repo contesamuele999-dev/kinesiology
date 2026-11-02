@@ -799,7 +799,7 @@
             ]
           },
           {
-            id: "divergenti-tecnica", titolo: "Lavorare con i meridiani divergenti", sotto: "Appunti del corso", pag: "appunti",
+            id: "divergenti-tecnica", titolo: "Lavorare con i meridiani divergenti", alias: ["meridiani divergenti"], sotto: "Appunti del corso", pag: "appunti",
             info: [
               "Le grandi articolazioni sono le nostre «pattumiere»: hanno lo spazio intra-articolare dove i patogeni possono venire congedati dai meridiani divergenti. R/V ginocchio; F/VB coxofemorale; ST/M coxofemorale secondo i testi, per Marco la cavità oculare; C/IT spalla.",
               "Ci sono 6 fasi del contenimento patogeno e i meridiani divergenti sono 12. In primavera-estate si può lavorare per dissipare il divergente; in autunno-inverno si lavora per mantenere la latenza (es. nei tumori, mantenere la latenza dà il tempo di costruire le risorse per risolvere)."

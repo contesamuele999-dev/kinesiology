@@ -493,7 +493,7 @@
             ["Sintomi: agitazione, retrazione dello scroto, menopausa precoce, sete, difficoltà a urinare, collasso fisico."],
             ["La trombosi è il calore che penetra lo Jue Yin."]),
           {
-            id: "punti-trasporto", titolo: "I 5 punti di trasporto", sotto: "Shu antichi", pag: "dopo 64",
+            id: "punti-trasporto", titolo: "I 5 punti di trasporto", alias: ["5 punti di trasporto", "Shu antichi"], sotto: "Shu antichi", pag: "dopo 64",
             info: ["Diapositiva del corso, utile per i livelli energetici. I punti vanno dal distale al prossimale."],
             tabelle: [
               { titolo: "Meridiani Yin", col: ["Meridiano", "Jing-pozzo (Legno)", "Ying-sorgente (Fuoco)", "Shu-torrente (Terra)", "Jing-fiume (Metallo)", "He-mare (Acqua)"], righe: [

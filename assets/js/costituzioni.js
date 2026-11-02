@@ -166,11 +166,16 @@
       label: c.puntoTest.sigla, sub: "sulla mappa 3D",
       title: "Inquadra il punto di test " + c.puntoTest.sigla + " sulla mappa 3D"
     })] : [];
+    /* Le schede dei manuali che portano il nome della costituzione nel
+       titolo: il livello in NeuroGastro, le sindromi di quel livello. */
+    var man = (window.Manuali && window.Manuali.perTermine ? window.Manuali.perTermine(c.nome) : [])
+      .map(function (r) { return L.chip({ kind: "man", href: r.href, label: r.label, sub: r.sub, title: r.title }); });
     return L.box("", [
       L.row("Meridiani (" + c.meridiani + ")", chipsMer),
       L.row("Punto di test", chipTest),
       L.row("Coordinate di questi meridiani", coordinate),
-      L.row("Punti d'allarme", punti)
+      L.row("Punti d'allarme", punti),
+      L.row("Nei manuali", man)
     ]);
   }
 

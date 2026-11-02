@@ -432,7 +432,7 @@
             ]
           },
           {
-            id: "shu-anteriori", titolo: "Punti Shu del dorso e Shu anteriori", sotto: "R 22 – R 26 sui rami del trasverso", pag: "33-38",
+            id: "shu-anteriori", titolo: "Punti Shu del dorso e Shu anteriori", alias: ["Shu del dorso", "Punti Shu", "Shu anteriori"], sotto: "R 22 – R 26 sui rami del trasverso", pag: "33-38",
             meridiani: ["rene", "vescica"],
             tabelle: [
               { titolo: "Shu del dorso", col: ["Organo", "Punto", "Localizzazione"], righe: [

@@ -6,6 +6,9 @@ meridiano, atteggiamenti ed essenze. Tablet-first, responsive, funziona **offlin
 
 ## Provare l'app
 Apri `index.html` con doppio clic (o pubblicala su GitHub Pages). Nessuna installazione.
+Per provarla come sarà online (service worker compreso) lancia `avvia-test-locale.bat`: avvia
+`tools/server_locale.js` con Node su http://localhost:8000/. Python resta solo come ripiego,
+perché il suo server sotto carico tronca i file sopra i 64 KB e l'app resta a metà.
 
 ## Pazienti, sessioni e agenda
 La scheda **Pazienti** registra le sedute (data, coordinate testate, correzioni, essenze,
@@ -103,6 +106,13 @@ quindi non può iniettare markup né annidare un link dentro un altro; salta la 
 è già, linka una sola volta per destinazione e mai una parola dentro un'altra parola. Le sezioni
 possono aggiungere un vocabolario locale (`opzioni.extra`): così i capitoli di teoria delle
 Costituzioni si citano a vicenda, con i termini ricavati dai loro stessi titoli.
+
+Anche i manuali dei corsi entrano nel vocabolario: `manuali.js` registra in `Links.registraTermini`
+i titoli delle schede (di almeno due parole) e i loro `alias`, così «circuito», «Chong Mai» o
+«Procedura dei meridiani» sono link in ogni manuale e nelle altre sezioni. Priorità a parità di
+testo: nomi di meridiano/muscolo/costituzione, poi il manuale aperto, poi gli altri (prima Basi
+della Vita, Monitoraggio, Atteggiamenti). Per far nascere un nuovo link basta un `alias` sulla
+scheda di destinazione. Ogni scheda mostra anche «Stesso argomento in altri manuali» e «Citata in».
 
 Dove il testo resta modificabile — le note del paziente sono in una `textarea` — i riferimenti
 riconosciuti compaiono come chip sotto al campo (`Links.chipsCitate`).

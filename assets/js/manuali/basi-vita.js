@@ -135,7 +135,7 @@
             ]
           },
           {
-            id: "caratteristiche", titolo: "Caratteristiche dei Meridiani Straordinari", pag: "16",
+            id: "caratteristiche", titolo: "Caratteristiche dei Meridiani Straordinari", alias: ["Meridiani Straordinari", "Otto Straordinari"], pag: "16",
             liste: [{ titolo: "Le 8 caratteristiche", items: [
               "Non emanano da un organo né sono collegati a organi o visceri, ma hanno relazioni con gli Organi Straordinari.",
               "Attraverso utero, midollo, ossa, cervello, vasi sanguigni e vescica biliare sono collegati ai sistemi neuroimmunitario, endocrino e strutturale.",

@@ -92,7 +92,8 @@
       Testo cliccabile (meridiani, punti → mappa 3D, rimandi fra schede dello stesso manuale);
       ogni meridiano e coordinata mostra «Nei manuali». Tutti e 5 i manuali del 19/10/2026:
       Occhi (85 schede), Sindromi Energetiche (80), NeuroGastro 3 (45), 9 Dolori del Cuore (31),
-      Basi della Vita (21). Test: `node tools/test_manuali.js`.
+      Basi della Vita (21); dal 02/11/2026 anche Monitoraggio Muscolare (9) e Atteggiamenti con
+      le Essenze (10). Test: `node tools/test_manuali.js`.
 - [x] Sezione **Emozioni** (`#emo`, richiesta del 18/09/2026): si cerca un'emozione, una forma
       pensiero o uno squilibrio di un fiore (1.136 voci) e si apre la coppia muscolo + posizione
       con le sole sezioni Posizione, Fiori/Atteggiamenti, Forme Pensiero. Da un meridiano si vede
@@ -105,6 +106,23 @@
       fra le carni) non è più un link; in maiuscolo («il Cuore») sì.
 - [x] Dubbio Costituzioni yang-ming / TR5: non è un errore. NeuroGastro 3 (6 punti chiave dei
       livelli) dà proprio TR 5 = Yang Ming.
+- [x] **Debug generale dei manuali (02/11/2026)**: tutti gli 11 PDF confrontati pagina per pagina
+      con l'app (testo estratto, OCR Windows sulle scansioni). Controllati: sigle dei punti, passi
+      numerati delle procedure, titoli, tabelle, 1.613 immagini referenziate (nessuna mancante).
+      Cuore, Sindromi, NeuroGastro, Occhi, Costituzioni, Modi, Basi della Vita, dispensa Basket
+      Weaver e pagine per muscolo del Monitoraggio: completi (la teoria è riassunta, i dati
+      operativi trascritti per intero). Mancavano due blocchi, ora nella sezione Manuali:
+      **Monitoraggio Muscolare** (teoria, pag. 5-19: 9 schede) e **Atteggiamenti con le Essenze**
+      (introduzione, circuito, modi digitali e procedura completa, pag. v-xx: 10 schede).
+      Non trascritti di proposito: «Dove trovare il materiale» (fornitori, pag. xxi) e bibliografie.
+- [x] **Collegamenti interni (02/11/2026)**: verificati tutti i link delle schede (0 rotti; ora
+      è un test). Nuovi: titoli e alias delle schede cliccabili in tutti i manuali e nel resto
+      dell'app (il manuale aperto ha la precedenza); glossario verso la teoria («circuito»,
+      «cambio d'indicatore», «modo del Tempo», «muscolo indicatore», NL/NV e «Chapman», «cellule
+      a fuso», «meridiano oggetto/di riferimento», «Shu del dorso», «Meridiani Straordinari»);
+      «punto d'allarme» → sezione Punti; in ogni scheda «Stesso argomento in altri manuali» e
+      «Citata in»; nelle sezioni della coordinata «Nei manuali» verso Monitoraggio e Atteggiamenti;
+      nelle Costituzioni le schede del loro livello (NeuroGastro, Sindromi).
 
 ## Da fare
 - [ ] Immagini Basket Weaver **per posizione** (corpo, mani, piedi, ruota) per le 7 coordinate
@@ -115,7 +133,6 @@
       e `riflessologia_piede.jpg` — che coprono tutti e 16 i meridiani e ora compaiono in fondo
       alla sezione Reflessologia di ogni coordinata, con la sigla da cercare sulla mappa
       (oggetto sul lato dominante, riferimento sull'altro).
-- [ ] (opzionale) Procedura di monitoraggio muscolare per coordinata (dal Monitoraggio, 1 pag./coord.).
 - [ ] Pazienti — fuori MVP, da fare solo se servono davvero: vista settimana a griglia
       dell'agenda (ora è elenco per giorno), ricorrenze, notifiche locali, modelli di
       sessione, registro prestazioni/CSV.

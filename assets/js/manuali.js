@@ -48,8 +48,8 @@
     var out = [];
     (m.capitoli || []).forEach(function (c) {
       (c.schede || []).forEach(function (s) {
-        [s.titolo].concat(s.alias || []).forEach(function (t) {
-          if (t && t.length >= 6) out.push({ testo: t, href: hrefMan(m.id, s.id), title: m.titolo + " · " + s.titolo });
+        [s.titolo].concat(s.alias || []).forEach(function (t, i) {
+          if (t && t.length >= 6) out.push({ testo: t, href: hrefMan(m.id, s.id), title: m.titolo + " · " + s.titolo, alias: i > 0 });
         });
       });
     });
@@ -77,6 +77,70 @@
   function trova(mId, sId) {
     for (var i = 0; i < TUTTE.length; i++) if (TUTTE[i].m.id === mId && TUTTE[i].s.id === sId) return i;
     return -1;
+  }
+
+  /* Vocabolario comune a tutta l'app: i titoli delle schede e i loro alias
+     diventano link anche fuori dal proprio manuale («Chong Mai» negli Occhi
+     porta alle Basi della Vita, «circuito» nelle Sindromi alla teoria degli
+     Atteggiamenti). Il manuale aperto vince comunque (vedi links.js). Fuori
+     restano i titoli di una parola (gli alias no: sono scelti a mano), i
+     nomi di meridiano (portano alla mappa) e i titoli generici. A parità di
+     testo vale il primo manuale di PRIMI: quelli di teoria. */
+  var PRIMI = ["basi-vita", "monitoraggio", "atteggiamenti"];
+  var GENERICI = ["procedura generale", "introduzione", "il piede e la postura"];
+  (function () {
+    var L = window.Links;
+    if (!L || !L.registraTermini) return;
+    var ord = D.slice().sort(function (a, b) {
+      var ia = PRIMI.indexOf(a.id), ib = PRIMI.indexOf(b.id);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+    var voci = [];
+    ord.forEach(function (m) {
+      termini(m).forEach(function (v) {
+        var k = norm(v.testo);
+        if (GENERICI.indexOf(k) !== -1 || L.merId(v.testo)) return;
+        if (!v.alias && k.indexOf(" ") === -1) return;
+        voci.push(v);
+      });
+    });
+    L.registraTermini(voci);
+  })();
+
+  /* «Citata in»: le schede (di qualunque manuale) il cui testo porta a
+     questa. Si calcola alla prima scheda aperta, una volta sola. */
+  function testi(o, out) {
+    if (typeof o === "string") out.push(o);
+    else if (o && typeof o === "object") for (var k in o) if (k !== "id" && k !== "img" && k !== "meridiani") testi(o[k], out);
+    return out;
+  }
+  var CIT = null;
+  function citazioni(href) {
+    if (!CIT) {
+      CIT = {};
+      var L = window.Links, voc = {};
+      if (L) TUTTE.forEach(function (x) {
+        var qui = hrefMan(x.m.id, x.s.id);
+        voc[x.m.id] = voc[x.m.id] || termini(x.m);
+        L.entitaCitate(testi(x.s, []).join("\n"), 500, voc[x.m.id]).forEach(function (e) {
+          if (e.href.indexOf("#man/") !== 0 || e.href === qui) return;
+          (CIT[e.href] = CIT[e.href] || []).push(x);
+        });
+      });
+    }
+    return CIT[href] || [];
+  }
+  /* Lo stesso argomento in un altro manuale: titolo o alias uguali
+     (Chong Mai nei 9 Dolori e nelle Basi della Vita). */
+  function omonime(x) {
+    var nomi = [x.s.titolo].concat(x.s.alias || []).map(norm);
+    return TUTTE.filter(function (y) {
+      return y.m !== x.m && [y.s.titolo].concat(y.s.alias || []).some(function (t) { return nomi.indexOf(norm(t)) !== -1; });
+    });
+  }
+  function chipScheda(x) {
+    return window.Links.chip({ kind: "man", href: hrefMan(x.m.id, x.s.id), label: x.s.titolo,
+                               sub: x.m.breve || x.m.titolo, title: x.m.titolo + " · " + x.c.titolo });
   }
 
   /* Meridiani di una scheda: quelli dichiarati, altrimenti quelli che il
@@ -196,10 +260,13 @@
     var prev = TUTTE[i - 1] && TUTTE[i - 1].m === x.m ? TUTTE[i - 1] : null;
     var next = TUTTE[i + 1] && TUTTE[i + 1].m === x.m ? TUTTE[i + 1] : null;
     var mer = meridiani(s);
-    var link = L && mer.length ? L.box("Collegamenti", [
+    var cit = L ? citazioni(QUI) : [];
+    var link = L ? L.box("Collegamenti", [
       L.row("Meridiani", mer.map(function (id) { return L.chipMer(id); })),
       L.row("Coordinate", [].concat.apply([], mer.map(function (id) { return L.chipsCoord(id); }))),
-      L.row("Punti d'allarme", [].concat.apply([], mer.map(function (id) { return L.chipsPunti(id); })))
+      L.row("Punti d'allarme", [].concat.apply([], mer.map(function (id) { return L.chipsPunti(id); }))),
+      L.row("Stesso argomento in altri manuali", omonime(x).map(chipScheda)),
+      L.row("Citata in" + (cit.length > 15 ? " (" + cit.length + " schede, le prime 15)" : ""), cit.slice(0, 15).map(chipScheda))
     ]) : "";
     var nav = '<nav class="mannav">' +
       (prev ? '<a class="ebtn" href="' + hrefMan(prev.m.id, prev.s.id) + '">‹ ' + esc(prev.s.titolo) + "</a>" : "<span></span>") +
@@ -278,5 +345,21 @@
     window.openLightbox(thumbs.map(function (t) { return t.getAttribute("src"); }), thumbs.indexOf(im));
   });
 
-  window.Manuali = { show: show, filter: filter, titolo: titolo, parse: parse, perMeridiano: perMeridiano };
+  /* Una scheda come voce di collegamento, per le altre sezioni. */
+  function rif(mId, sId) {
+    var i = trova(mId, sId), x = TUTTE[i];
+    return x ? { href: hrefMan(mId, sId), label: x.s.titolo, sub: x.m.breve || x.m.titolo,
+                 title: x.m.titolo + " · " + x.c.titolo } : null;
+  }
+  /* Le schede il cui titolo nomina un termine (es. una costituzione: «Livello
+     Tai Yang», «Deficit di Yang di Tai Yang – Vescica»). */
+  function perTermine(t) {
+    var rx = new RegExp("(^|[^a-z0-9])" + norm(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-z0-9])");
+    return TUTTE.filter(function (x) { return rx.test(norm(x.s.titolo)); })
+      .sort(function (a, b) { return a.s.titolo.length - b.s.titolo.length; })   // il più specifico prima
+      .map(function (x) { return rif(x.m.id, x.s.id); });
+  }
+
+  window.Manuali = { show: show, filter: filter, titolo: titolo, parse: parse, perMeridiano: perMeridiano,
+                     rif: rif, perTermine: perTermine };
 })();
