@@ -15,5 +15,9 @@ window.KIN_CONFIG = {
 
   /* Il sync automatico non parte mai da solo: lo accende l'operatore
      dopo aver configurato un server proprio. */
-  syncAuto: false
+  syncAuto: false,
+
+  /* Dove si scarica l'APK Android (ultima Release su GitHub). Vuoto = niente
+     popup né link di download sul sito. */
+  apkUrl: "https://github.com/contesamuele999-dev/kinesiology/releases/latest/download/kinesiology.apk"
 };

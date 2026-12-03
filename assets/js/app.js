@@ -929,7 +929,14 @@
   function setActiveTab(sec) {
     if (!macronav) return;
     Array.from(macronav.querySelectorAll(".macronav__tab"))
-      .forEach((b) => b.classList.toggle("active", b.dataset.sec === sec));
+      .forEach((b) => {
+        b.classList.toggle("active", b.dataset.sec === sec);
+        // Su schermo stretto la barra scorre: la scheda attiva resta sempre visibile.
+        if (b.dataset.sec === sec) {
+          const x = b.getBoundingClientRect().left - macronav.getBoundingClientRect().left + macronav.scrollLeft;
+          macronav.scrollLeft = Math.max(0, x - (macronav.clientWidth - b.offsetWidth) / 2);
+        }
+      });
   }
   /* Indirizzi profondi dentro la mappa:
        #punti/mer/<id>          scheda del meridiano
@@ -1218,7 +1225,8 @@
   window.addEventListener("hashchange", route);
 
   /* ---------- PWA ---------- */
-  if ("serviceWorker" in navigator) {
+  // Nell'APK i file arrivano già dall'app (offline e aggiornati da lei): niente service worker.
+  if ("serviceWorker" in navigator && !window.KinApk) {
     window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
   }
   (function initInstallPopup() {
@@ -1233,7 +1241,7 @@
     let deferredPrompt = null;
     function show() { if (isStandalone) return; if (safeGet(SEEN_KEY)) return; pop.hidden = false; document.body.classList.add("installpop-open"); }
     function dismiss() { pop.hidden = true; document.body.classList.remove("installpop-open"); safeSet(SEEN_KEY, "1"); }
-    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; show(); });
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); if (/android/i.test(ua) && window.KIN_CONFIG && window.KIN_CONFIG.apkUrl) return; deferredPrompt = e; show(); });
     window.addEventListener("appinstalled", () => { safeSet(SEEN_KEY, "1"); dismiss(); });
     btn.addEventListener("click", async () => {
       if (deferredPrompt) { deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch (e) {} deferredPrompt = null; dismiss(); }
@@ -1242,12 +1250,34 @@
     later.addEventListener("click", dismiss);
     closeX.addEventListener("click", dismiss);
     pop.addEventListener("click", (e) => { if (e.target === pop) dismiss(); });
+    // Android (dal browser, non dall'APK): si propone l'APK, che funziona tutto
+    // offline e si aggiorna da solo, invece dell'installazione come PWA.
+    const apkUrl = (window.KIN_CONFIG && window.KIN_CONFIG.apkUrl) || "";
+    if (/android/i.test(ua) && apkUrl && !window.KinApk) {
+      titleEl.textContent = "Scarica l'app Android";
+      textEl.innerHTML = "Installa <strong>Kinesiology</strong> sul tuo dispositivo: funziona anche " +
+        "<strong>senza connessione</strong> e si aggiorna da sola.<br><small>Se Android lo chiede, " +
+        "consenti l'installazione da questa fonte.</small>";
+      btn.textContent = "Scarica l'APK";
+      btn.onclick = () => { location.href = apkUrl; dismiss(); };
+      deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => e.preventDefault());
+      if (!isStandalone && !safeGet(SEEN_KEY)) setTimeout(show, 1200);
+    }
     if (isIOS && !isStandalone && !safeGet(SEEN_KEY)) {
       titleEl.textContent = "Aggiungi alla Home";
       textEl.innerHTML = 'Tocca il pulsante <strong>Condividi</strong> <span aria-hidden="true">⏏</span> e poi <strong>«Aggiungi a Home»</strong> per installare l\'app e usarla offline.';
       btn.textContent = "Ho capito";
       setTimeout(show, 1200);
     }
+  })();
+
+  // Link all'APK nel piè di pagina: c'è sul sito, sparisce dentro l'app.
+  (function () {
+    const a = el("apkLink"), url = window.KIN_CONFIG && window.KIN_CONFIG.apkUrl;
+    if (!a) return;
+    if (!url || window.KinApk) { a.parentNode.remove(); return; }
+    a.href = url; a.hidden = false;
   })();
 
   renderVaultBadge();

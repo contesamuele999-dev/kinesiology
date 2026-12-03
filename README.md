@@ -38,6 +38,27 @@ deliberata: chi non gestisce alcun server non è responsabile del trattamento ex
 Se attivi un server tuo, quel ruolo lo assumi tu (o il tuo hosting) e i testi legali vanno
 riscritti di conseguenza.
 
+## App Android (APK)
+`kinesiology.apk` (creato da `build-apk.bat`) contiene **tutta** l'app: funziona offline dal
+primo avvio, area pazienti cifrata compresa. Il codice del guscio Android è in `android/`.
+
+**Si aggiorna da sola.** A ogni avvio, se c'è rete, l'APK legge `files.json` su GitHub Pages e
+scarica **solo i file cambiati**, poi propone «Ricarica». Senza rete usa l'ultima versione
+scaricata. Per mandare un aggiornamento basta `push.bat` (che rigenera `files.json` da solo).
+
+Solo se cambia il codice Android (`android/`), serve un APK nuovo:
+1. alza `versionCode` in `android/app/build.gradle.kts`;
+2. lancia `build-apk.bat`, poi `push.bat`;
+3. pubblica l'APK nelle Release: `gh release create v2 kinesiology.apk --title "v2"`.
+   L'app installata lo vede (versionCode più alto in `files.json`) e propone di scaricarlo.
+
+**Chiave di firma**: `android/kinesiology.jks` + `android/keystore.properties` (fuori da git).
+Conservane una copia: senza la stessa chiave Android rifiuta di installare un APK sopra l'altro.
+
+Nell'APK backup/export aprono «Salva con nome» e «Stampa» usa la stampa di Android
+(ponte in `assets/js/apk.js`). Per provare l'aggiornamento in locale: build `assembleDebug`
+(si aggiorna da `http://10.0.2.2:8000/`, cioè `node tools/server_locale.js 8000`).
+
 ## Testi legali
 `privacy.html` e `termini.html` sono **modelli da far rivedere a un legale**: compila i campi
 tra parentesi quadre (nome, P.IVA, indirizzo, email, foro, date) prima di pubblicare.

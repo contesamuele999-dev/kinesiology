@@ -1390,7 +1390,8 @@
     if (!box.parentNode) document.body.appendChild(box);
     document.body.classList.add("pz-printing");
     window.print();
-    setTimeout(function () { document.body.classList.remove("pz-printing"); }, 300);
+    // Nell'APK la stampa è asincrona: la classe la toglie l'app a stampa chiusa.
+    if (!window.KinApk) setTimeout(function () { document.body.classList.remove("pz-printing"); }, 300);
   }
 
   /* ================= ROUTER INTERNO ================= */

@@ -1,6 +1,6 @@
 /* sw.js — service worker per PWA offline (app shell + dati).
    Bump CACHE ad ogni release per invalidare la cache. */
-const CACHE = "fisiologia-v46";
+const CACHE = "fisiologia-v48";
 const ASSETS = [
   "./",
   "./index.html",
@@ -30,6 +30,7 @@ const ASSETS = [
   "./assets/js/manuali.js",
   "./assets/js/links.js",
   "./assets/js/config.js",
+  "./assets/js/apk.js",
   "./assets/js/store.js",
   "./assets/js/pazienti.js",
   "./assets/js/app.js",

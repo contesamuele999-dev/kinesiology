@@ -50,6 +50,12 @@ if "%MSG%"=="" (
 if "%MSG%"=="" set "MSG=Aggiornamento del %date% %time%"
 
 echo.
+echo Aggiorno l'elenco file per l'app Android (files.json)...
+node toolsuild_manifest.js
+if errorlevel 1 (
+  echo [ATTENZIONE] files.json non aggiornato: serve Node.js. L'APK non vedra' questa versione.
+)
+
 echo Salvo le modifiche...
 git add -A
 git commit -m "%MSG%" 2>nul

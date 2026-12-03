@@ -15,3 +15,6 @@ node_modules/
 
 # Config locale dell'editor
 .claude/
+
+# APK compilato (troppo grande per git: va nelle Release di GitHub)
+*.apk
