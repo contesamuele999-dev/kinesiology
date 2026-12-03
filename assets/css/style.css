@@ -943,3 +943,19 @@ h1, h2{ line-height:1.2; }
   .punti__side{ position:sticky; top:calc(var(--topbar-h,170px) + 10px);
     max-height:calc(100dvh - var(--topbar-h,170px) - 20px); overflow-y:auto; }
 }
+
+/* Link del piè di pagina: colore dell'app invece del blu di default */
+.footer a{ color:var(--brand); text-decoration:none; font-weight:600; }
+.footer a:hover{ text-decoration:underline; }
+
+/* Scrollbar uguali in tutta l'app e coerenti col tema (prima in scuro
+   restavano grigio chiaro di sistema). color-scheme scurisce anche i
+   controlli nativi; ::-webkit-scrollbar serve alle WebView più vecchie. */
+html{ color-scheme:light; --sb-thumb:#c3ccd5; --sb-track:transparent; }
+html:has(body.dark){ color-scheme:dark; --sb-thumb:#334555; }
+html, *{ scrollbar-color:var(--sb-thumb) var(--sb-track); }
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background:var(--sb-track); }
+::-webkit-scrollbar-thumb{ background:var(--sb-thumb); border-radius:999px;
+  border:2px solid transparent; background-clip:padding-box; }
+::-webkit-scrollbar-thumb:hover{ background-color:var(--muted); }
