@@ -1237,9 +1237,10 @@
     const SEEN_KEY = "kapp-install-seen";
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     const ua = navigator.userAgent || "";
-    const isIOS = /iphone|ipad|ipod/i.test(ua) && !window.MSStream;
+    // iPadOS si presenta come Mac: lo riconosce il touch.
+    const isIOS = (/iphone|ipad|ipod/i.test(ua) && !window.MSStream) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
     let deferredPrompt = null;
-    function show() { if (isStandalone) return; if (safeGet(SEEN_KEY)) return; pop.hidden = false; document.body.classList.add("installpop-open"); }
+    function show(force) { if (isStandalone) return; if (!force && safeGet(SEEN_KEY)) return; pop.hidden = false; document.body.classList.add("installpop-open"); }
     function dismiss() { pop.hidden = true; document.body.classList.remove("installpop-open"); safeSet(SEEN_KEY, "1"); }
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); if (/android/i.test(ua) && window.KIN_CONFIG && window.KIN_CONFIG.apkUrl) return; deferredPrompt = e; show(); });
     window.addEventListener("appinstalled", () => { safeSet(SEEN_KEY, "1"); dismiss(); });
@@ -1264,11 +1265,30 @@
       window.addEventListener("beforeinstallprompt", (e) => e.preventDefault());
       if (!isStandalone && !safeGet(SEEN_KEY)) setTimeout(show, 1200);
     }
-    if (isIOS && !isStandalone && !safeGet(SEEN_KEY)) {
-      titleEl.textContent = "Aggiungi alla Home";
-      textEl.innerHTML = 'Tocca il pulsante <strong>Condividi</strong> <span aria-hidden="true">⏏</span> e poi <strong>«Aggiungi a Home»</strong> per installare l\'app e usarla offline.';
+    // iPhone/iPad: Apple non permette di installare app scaricate da un sito, quindi
+    // l'app iOS è questa pagina aggiunta alla Home (offline grazie al service worker).
+    function iosHelp() {
+      const here = location.origin + location.pathname.replace(/index\.html$/, "");
+      titleEl.textContent = "App per iPhone e iPad";
+      textEl.innerHTML = (isIOS ? "Apri questa pagina in <strong>Safari</strong>" :
+          "Sull'iPhone o iPad apri <strong>" + esc(here) + "</strong> in <strong>Safari</strong>") +
+        ", tocca <strong>Condividi</strong> (il quadrato con la freccia in su; su iOS 26 è nel menu " +
+        "<strong>⋯</strong>) e scegli <strong>«Aggiungi alla schermata Home»</strong>.<br><small>L'icona " +
+        "Kinesiology apre l'app a tutto schermo e funziona anche senza connessione.</small>";
       btn.textContent = "Ho capito";
-      setTimeout(show, 1200);
+      btn.onclick = null;
+      deferredPrompt = null;
+    }
+    if (isIOS && !isStandalone && !safeGet(SEEN_KEY)) { iosHelp(); setTimeout(show, 1200); }
+
+    // Link nel piè di pagina: c'è sul sito, sparisce nell'APK e nell'app già installata.
+    const iosLink = el("iosLink");
+    if (iosLink) {
+      if (window.KinApk || isStandalone) iosLink.parentNode.remove();
+      else {
+        iosLink.hidden = false;
+        iosLink.addEventListener("click", (e) => { e.preventDefault(); iosHelp(); show(true); });
+      }
     }
   })();
 
